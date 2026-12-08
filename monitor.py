@@ -92,6 +92,15 @@ def main():
         send(f"🟠 SSL-сертифікат lelou.com.ua спливає через {d} дн.")
     elif d is not None and d >= SSL_WARN_DAYS and st.get("ssl_warned"):
         st["ssl_warned"] = False; changed = True
+    # напоминание раз в 45 дней (заодно коммит state.json продлевает активность репозитория)
+    last = st.get("last_reminder")
+    due = True
+    if last:
+        due = (datetime.now(timezone.utc) - datetime.strptime(last, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).days >= 45
+    if due:
+        st["last_reminder"] = now; changed = True
+        if last:  # при самом первом запуске не спамим
+            send("🔔 Нагадування: монітор сайту працює. Раз на пару місяців зайдіть і переконайтесь, що розклад не вимкнено (GitHub вимикає його після 60 днів без активності):\nhttps://github.com/leloubrand/lelou-monitor/actions")
     if changed:
         json.dump(st, open(STATE, "w"), ensure_ascii=False, indent=1)
 
