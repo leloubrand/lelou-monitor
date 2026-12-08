@@ -64,7 +64,7 @@ def send(text):
         try:
             urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data, timeout=20)
         except Exception as e:  # один недоступный получатель не должен ломать остальных
-            print("send failed for", chat, e)
+            print("send failed:", type(e).__name__)  # id получателя в публичный лог не пишем
 
 def main():
     try:
