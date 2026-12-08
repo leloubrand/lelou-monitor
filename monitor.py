@@ -96,4 +96,7 @@ def main():
         json.dump(st, open(STATE, "w"), ensure_ascii=False, indent=1)
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("TEST_MESSAGE") == "true":
+        send("🧪 Тест моніторингу Lelou: повідомлення доходять")
+    else:
+        main()

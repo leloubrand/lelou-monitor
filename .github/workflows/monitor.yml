@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      test_message:
+        description: "Только отправить тестовое сообщение в Telegram"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: monitor
@@ -16,6 +21,7 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TEST_MESSAGE: ${{ inputs.test_message }}
       - name: save state
         run: |
           if ! git diff --quiet state.json; then
