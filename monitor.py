@@ -59,8 +59,12 @@ def ssl_days(host):
 def send(text):
     if not TOKEN or not CHAT:
         print("NO TG SECRETS:", text); return
-    data = urllib.parse.urlencode({"chat_id": CHAT, "text": text, "disable_web_page_preview": "true"}).encode()
-    urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data, timeout=20)
+    for chat in [c.strip() for c in CHAT.split(",") if c.strip()]:  # несколько получателей через запятую
+        data = urllib.parse.urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data, timeout=20)
+        except Exception as e:  # один недоступный получатель не должен ломать остальных
+            print("send failed for", chat, e)
 
 def main():
     try:
